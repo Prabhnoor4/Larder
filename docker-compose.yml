@@ -1,0 +1,24 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: career
+      POSTGRES_PASSWORD: career
+      POSTGRES_DB: career_memory
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U career -d career_memory"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# The FastAPI app service is intentionally omitted. During development we run
+# the app locally (make run) for faster iteration and hot reload, connecting to
+# this Postgres container over the exposed 5432 port.
+
+volumes:
+  postgres_data:
