@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: "/projects", label: "Projects" },
   { href: "/timeline", label: "Timeline" },
   { href: "/chat", label: "Chat" },
+  { href: "/export", label: "Export" },
   { href: "/settings", label: "Settings" },
 ];
 

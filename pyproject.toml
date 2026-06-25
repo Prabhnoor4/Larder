@@ -23,6 +23,9 @@ dependencies = [
     "python-multipart",
     "tenacity",
     "cryptography",
+    "mcp",
+    "markdown",
+    "weasyprint",
 ]
 
 [project.optional-dependencies]
@@ -48,6 +51,19 @@ line-length = 100
 [tool.mypy]
 python_version = "3.11"
 strict = true
+# Type-check the shipped application code; tests and Alembic scaffolding are
+# excluded from strict typing.
+exclude = ['^tests/', '^alembic/']
+
+# These third-party libraries don't ship type information.
+[[tool.mypy.overrides]]
+module = [
+    "pgvector.*",
+    "weasyprint",
+    "markdown",
+    "apscheduler.*",
+]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

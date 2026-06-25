@@ -9,6 +9,7 @@ Graph flow:
 """
 
 import logging
+from typing import Any, cast
 
 from langgraph.graph import END, START, StateGraph
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -43,7 +44,7 @@ def route_after_critic(state: IngestionState) -> str:
     return "refine"
 
 
-def _build_graph():
+def _build_graph() -> Any:
     """Build and compile the ingestion StateGraph."""
     builder = StateGraph(IngestionState)
 
@@ -73,7 +74,7 @@ def _build_graph():
 ingestion_graph = _build_graph()
 
 
-def _entry_to_dict(entry: RawEntry) -> dict:
+def _entry_to_dict(entry: RawEntry) -> dict[str, Any]:
     """Serialize a RawEntry into the plain dict the graph nodes expect."""
     return {
         "id": entry.id,
@@ -121,10 +122,10 @@ async def run_ingestion_for_cluster(
 
     initial_state = _build_initial_state(cluster_entries)
     final_state = await ingestion_graph.ainvoke(initial_state)
-    return final_state.get("final_achievement_id")
+    return cast("int | None", final_state.get("final_achievement_id"))
 
 
-async def run_ingestion_for_user(db: AsyncSession, user_id: int = 1) -> dict:
+async def run_ingestion_for_user(db: AsyncSession, user_id: int = 1) -> dict[str, Any]:
     """Run ingestion across all of a user's unprocessed entries.
 
     Lists unprocessed entries, clusters them, and runs the graph on each cluster.

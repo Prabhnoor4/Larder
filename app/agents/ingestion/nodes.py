@@ -8,6 +8,7 @@ records an error in the state instead of crashing the graph.
 
 import json
 from math import sqrt
+from typing import Any
 
 from app.agents.ingestion.schemas import AchievementDraft, Critique
 from app.agents.shared.llm_node import call_llm_with_schema
@@ -46,7 +47,7 @@ def _get_user_id(state: IngestionState) -> int:
     """Read the user id from the cluster, defaulting to the single-user id."""
     cluster = state.get("cluster") or []
     if cluster:
-        return cluster[0].get("user_id", DEFAULT_USER_ID)
+        return int(cluster[0].get("user_id", DEFAULT_USER_ID))
     return DEFAULT_USER_ID
 
 
@@ -62,13 +63,13 @@ def _cosine_similarity(first: list[float], second: list[float]) -> float:
     return dot_product / (first_magnitude * second_magnitude)
 
 
-def _build_search_query(cluster: list[dict]) -> str:
+def _build_search_query(cluster: list[dict[str, Any]]) -> str:
     """Build a search query from the combined content of the cluster's entries."""
     combined = "\n".join(entry.get("content", "") for entry in cluster)
     return combined.strip()[:MAX_QUERY_CHARS]
 
 
-def _format_cluster(cluster: list[dict]) -> str:
+def _format_cluster(cluster: list[dict[str, Any]]) -> str:
     """Render the cluster's entries as readable text for a prompt."""
     sections = []
     for position, entry in enumerate(cluster, start=1):
@@ -81,7 +82,7 @@ def _format_cluster(cluster: list[dict]) -> str:
     return "\n".join(sections)
 
 
-def _format_related(related_achievements: list[dict]) -> str:
+def _format_related(related_achievements: list[dict[str, Any]]) -> str:
     """Render related achievements as readable context for a prompt."""
     if not related_achievements:
         return "None found."
@@ -96,7 +97,7 @@ def _format_related(related_achievements: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def _format_draft(draft: dict) -> str:
+def _format_draft(draft: dict[str, Any]) -> str:
     """Render a draft achievement dict as pretty JSON for a prompt."""
     return json.dumps(draft, indent=2, default=str)
 

@@ -61,5 +61,7 @@ class Settings(BaseSettings):
                 os.environ[env_var] = value
 
 
-settings = Settings()
+# Settings are populated from the environment / .env, so the required fields
+# don't need to be passed explicitly here.
+settings = Settings()  # type: ignore[call-arg]
 settings.export_provider_keys()

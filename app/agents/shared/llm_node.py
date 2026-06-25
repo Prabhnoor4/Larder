@@ -6,7 +6,7 @@ read the model's tool call and validate it into that schema.
 """
 
 import json
-from typing import Optional
+from typing import Optional, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
@@ -14,6 +14,9 @@ from app.services.llm import complete
 
 # The single tool we force the model to call to return its answer.
 SUBMIT_TOOL_NAME = "submit_result"
+
+# Lets callers get back the exact schema type they passed in.
+SchemaT = TypeVar("SchemaT", bound=BaseModel)
 
 
 class LLMSchemaError(Exception):
@@ -23,9 +26,9 @@ class LLMSchemaError(Exception):
 async def call_llm_with_schema(
     prompt: str,
     system: str,
-    output_schema: type[BaseModel],
+    output_schema: type[SchemaT],
     model: Optional[str] = None,
-) -> BaseModel:
+) -> SchemaT:
     """Call the LLM and return its answer parsed into a Pydantic model.
 
     A single `submit_result` tool is built from `output_schema`, and the model

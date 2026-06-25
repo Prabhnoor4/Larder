@@ -43,7 +43,7 @@ class TranscriptionService:
         except Exception as error:
             raise RuntimeError(f"Audio transcription failed: {error}") from error
 
-        return response.text
+        return str(response.text)
 
 
 # Module-level singleton — the service is stateless and cheap to share.

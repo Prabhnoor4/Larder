@@ -40,7 +40,7 @@ _retryable = retry(
 def _estimate_input_tokens(model: str, messages: list[Message]) -> Optional[int]:
     """Best-effort input token estimate; never let counting fail a real call."""
     try:
-        return litellm.token_counter(model=model, messages=messages)
+        return int(litellm.token_counter(model=model, messages=messages))
     except Exception:  # noqa: BLE001 - counting is advisory only
         return None
 

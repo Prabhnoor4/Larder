@@ -4,7 +4,7 @@ This TypedDict is the object that flows between LangGraph nodes. Each node reads
 the fields it needs and writes the fields it produces.
 """
 
-from typing import Optional, TypedDict
+from typing import Any, Optional, TypedDict
 
 
 class IngestionState(TypedDict):
@@ -14,13 +14,13 @@ class IngestionState(TypedDict):
     raw_entry_ids: list[int]
 
     # The entries being worked on, as plain dicts (one per entry).
-    cluster: list[dict]
+    cluster: list[dict[str, Any]]
 
     # Existing achievements that this cluster might update instead of creating new.
-    related_achievements: list[dict]
+    related_achievements: list[dict[str, Any]]
 
     # The achievement currently being drafted/refined.
-    draft_achievement: Optional[dict]
+    draft_achievement: Optional[dict[str, Any]]
 
     # The critic's feedback on the current draft.
     critique: Optional[str]

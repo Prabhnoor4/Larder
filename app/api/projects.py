@@ -4,13 +4,14 @@ import os
 import tempfile
 import zipfile
 from datetime import datetime, timezone
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_db
 from app.models import ProjectUpload, RawEntry
-from app.schemas.project import ProjectUploadRead
+from app.schemas.project import ProjectUploadRead, ProjectUploadStatus
 from app.services.project_extractor import project_extractor
 
 # user_id is hardcoded for now; multi-user support comes later.
@@ -22,7 +23,7 @@ UPLOAD_CHUNK_SIZE = 1024 * 1024
 router = APIRouter(prefix="/projects", tags=["projects"])
 
 
-def _build_manifest_summary(manifest: dict) -> dict:
+def _build_manifest_summary(manifest: dict[str, Any]) -> dict[str, Any]:
     """Build the lightweight manifest view returned by the API.
 
     Drops the large `processed_content` and file bodies, keeping just the
@@ -48,7 +49,7 @@ def to_upload_read(upload: ProjectUpload) -> ProjectUploadRead:
         id=upload.id,
         filename=upload.filename,
         file_size=upload.file_size,
-        status=upload.status,
+        status=ProjectUploadStatus(upload.status),
         raw_entry_id=upload.raw_entry_id,
         manifest_summary=_build_manifest_summary(upload.manifest),
         created_at=upload.created_at,

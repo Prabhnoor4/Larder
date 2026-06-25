@@ -5,6 +5,7 @@ against the ADMIN_TOKEN setting.
 """
 
 import secrets
+from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -47,6 +48,6 @@ async def verify_admin_token(
 async def run_ingestion(
     db: AsyncSession = Depends(get_db),
     _: None = Depends(verify_admin_token),
-) -> dict:
+) -> dict[str, Any]:
     """Manually run ingestion for the default user and return the summary."""
     return await run_ingestion_for_user(db, user_id=DEFAULT_USER_ID)
